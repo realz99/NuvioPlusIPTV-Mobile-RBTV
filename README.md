@@ -1,8 +1,11 @@
 <div align="center">
 
-# Nuvio + IPTV Mobile
+# Nuvio + IPTV Mobile — RBTV+ Live Games
 
 ### Live TV, Sports, On Demand, Music and videos, all in one app for your phone
+
+> ### 📡 RBTV+ live games integration + StevenBlack ad blocking
+> This fork reads the RBTV+ live-match feed directly and plays its games as direct HLS in the Sports hub — no web page, no WebView, no ad pop-ups — and blocks ad/tracker domains with StevenBlack's hosts list. Full details: [RBTV-LIVE-GAMES.md](RBTV-LIVE-GAMES.md).
 
 **Everything in Nuvio Mobile, plus everything IPTV.** A Live TV guide, a Sports hub that finds every game on your own channels, Multiview, catch-up, recordings, your provider's movies and series, NuTube for YouTube, a full Music player, downloads and a built-in VPN. For Android phones and tablets, sharing one setup with the [TV app](https://github.com/homelessbrian/NuvioPlusIPTV).
 
@@ -24,7 +27,7 @@
 
 ---
 
-## 📡 Fork additions: RBTV+ live games + ad blocking
+## 📡 RBTV+ live games integration + ad blocking
 
 This fork adds two features on top of upstream:
 

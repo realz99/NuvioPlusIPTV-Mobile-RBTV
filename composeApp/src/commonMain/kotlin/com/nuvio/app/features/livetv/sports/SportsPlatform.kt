@@ -5,6 +5,9 @@ internal expect object SportsPlatform {
     /** GET [url] as text (JSON), with any extra [headers]. Throws with a plain message on failure ("HTTP 404", "timed out"). */
     suspend fun get(url: String, headers: Map<String, String> = emptyMap()): String
 
+    /** GET [url] as raw bytes (protobuf feeds), with any extra [headers]. Throws like [get]. */
+    suspend fun getBytes(url: String, headers: Map<String, String> = emptyMap()): ByteArray
+
     /** The device's country ("US", "GB"), upper case; "" when unknown. */
     fun countryCode(): String
 

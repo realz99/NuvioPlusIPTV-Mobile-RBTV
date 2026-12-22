@@ -406,7 +406,27 @@ object SportsCatalog {
             guideWords = listOf("Horse Racing", "ITV Racing", "Racing TV", "Live Racing"),
             regions = setOf("UK", "IE", "AU", "OTHER"), guideOnly = true, fixtureSlug = "horse-racing", kind = LeagueKind.EVENT, color = 0xFF5D4037),
         League("guide/cycling", Sport.OTHER, "Cycling", "CYCLING", guideWords = listOf("Cycling", "Tour de France", "Giro", "Vuelta"),
-            regions = setOf("UK", "IE", "OTHER"), guideOnly = true, fixtureSlug = "cycling", kind = LeagueKind.EVENT, color = 0xFFF2C200)
+            regions = setOf("UK", "IE", "OTHER"), guideOnly = true, fixtureSlug = "cycling", kind = LeagueKind.EVENT, color = 0xFFF2C200),
+        // ---- RBTV+ live games (the RBTV+ app's live feed; streams are direct HLS, no web page or popup)
+        League("rbtv/football", Sport.FOOTBALL, "RBTV+ Football", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF0B6E4F),
+        League("rbtv/basketball", Sport.BASKETBALL, "RBTV+ Basketball", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFFB3541E),
+        League("rbtv/tennis", Sport.TENNIS, "RBTV+ Tennis", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF2E7D32),
+        League("rbtv/baseball", Sport.BASEBALL, "RBTV+ Baseball", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF1B3A6B),
+        League("rbtv/cricket", Sport.CRICKET, "RBTV+ Cricket", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF0E5A3A),
+        League("rbtv/moto", Sport.RACING, "RBTV+ Moto", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFFB71C1C),
+        League("rbtv/rugby", Sport.RUGBY, "RBTV+ Rugby", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF1B5E20),
+        League("rbtv/am-football", Sport.AMERICAN_FOOTBALL, "RBTV+ American Football", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF013369),
+        League("rbtv/aussie-rules", Sport.AUSSIE_RULES, "RBTV+ Aussie Rules", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF6A1B9A),
+        League("rbtv/hockey", Sport.HOCKEY, "RBTV+ Hockey", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF111111),
+        League("rbtv/badminton", Sport.OTHER, "RBTV+ Badminton", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF00695C),
+        League("rbtv/volleyball", Sport.VOLLEYBALL, "RBTV+ Volleyball", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF1565C0),
+        League("rbtv/fighting", Sport.FIGHTING, "RBTV+ Fighting", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF4A148C),
+        League("rbtv/cycling", Sport.RACING, "RBTV+ Cycling", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFFF2C200),
+        League("rbtv/handball", Sport.HANDBALL, "RBTV+ Handball", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF006064),
+        League("rbtv/golf", Sport.GOLF, "RBTV+ Golf", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF003865),
+        League("rbtv/darts", Sport.DARTS, "RBTV+ Darts", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF0F3D2E),
+        League("rbtv/athletics", Sport.OTHER, "RBTV+ Athletics", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF5D4037),
+        League("rbtv/other", Sport.OTHER, "RBTV+ Live", "RBTV", guideWords = listOf("RBTV"), regions = EVERYWHERE, color = 0xFF37474F)
     )
 
     private val byId = leagues.associateBy { it.id }

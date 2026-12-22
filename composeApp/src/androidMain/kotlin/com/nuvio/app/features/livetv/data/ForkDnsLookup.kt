@@ -16,6 +16,7 @@ internal class ForkDnsLookup(
 ) : Dns {
     override fun lookup(hostname: String): List<InetAddress> {
         val host = hostname.lowercase()
+        if (com.nuvio.app.core.network.AdBlock.isBlocked(host)) throw UnknownHostException("blocked by ad blocker: $host")
         val allowRetry = retryFor(host)
         if (!isPublicName(host)) return system.lookup(hostname)
         val selected = choice()

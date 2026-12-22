@@ -39,6 +39,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         // Only the WireGuard service runs in this process; the app itself starts nothing there.
         if (process == "$packageName:wireguard_sdk") return
         LocalCrashReports.install(this)
+        com.nuvio.app.core.network.AdBlock.start()
     }
 
     override fun attachBaseContext(base: Context) {

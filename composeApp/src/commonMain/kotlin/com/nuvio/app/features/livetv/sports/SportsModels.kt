@@ -146,7 +146,7 @@ data class Standing(val pos: String, val name: String, val detail: String?)
 /** One session of a race weekend ("Practice 1", "Qualifying", "Race"), with its own time. */
 data class EventSession(val label: String, val startMs: Long, val minutes: Int, val race: Boolean)
 
-enum class EventSource { ESPN, GUIDE, FIXTURES }
+enum class EventSource { ESPN, GUIDE, FIXTURES, RBTV }
 
 data class SportsEvent(
     val id: String,

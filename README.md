@@ -24,6 +24,17 @@
 
 ---
 
+## 📡 Fork additions: RBTV+ live games + ad blocking
+
+This fork adds two features on top of upstream:
+
+- **RBTV+ live games** — the live-match feed of the RBTV+ Android app (`com.rblive.app`, v3.0.324) is read directly and its games appear in the Sports hub. Every stream is a direct HLS playlist resolved through the feed's own API; nothing opens a web page, a WebView or an ad pop-up.
+- **Hosts-file ad blocking** — [StevenBlack/hosts](https://github.com/StevenBlack/hosts) is fetched at start-up, refreshed daily, and enforced in the DNS lookup and OkHttp clients, so ad, tracker and pop-up domains are refused before a connection is made.
+
+The RBtv++ APK was decompiled and audited first (REA-Prompts workflow) to recover the feed protocol and find where its pop-ups come from. Full details, the feed protocol and the audit are in [RBTV-LIVE-GAMES.md](RBTV-LIVE-GAMES.md).
+
+---
+
 ## 🎉 The biggest update yet
 
 - **📹 NuTube:** YouTube inside Nuvio, with your subscriptions, Shorts, a YouTube-style watch page and downloads.

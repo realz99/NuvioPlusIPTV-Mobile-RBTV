@@ -79,6 +79,11 @@ internal object PlayerPlaybackNetworking {
             .followSslRedirects(true)
             .retryOnConnectionFailure(true)
             .addInterceptor(userAgentFallbackInterceptor)
+            .addInterceptor { chain ->
+                val request = chain.request()
+                if (com.nuvio.app.core.network.AdBlock.isBlocked(request.url.host)) throw java.io.IOException("blocked by ad blocker: ${request.url.host}")
+                chain.proceed(request)
+            }
             .addInterceptor(NetworkErrorInterceptor())
             .addInterceptor(SentryNetworkBreadcrumbInterceptor())
             .build()

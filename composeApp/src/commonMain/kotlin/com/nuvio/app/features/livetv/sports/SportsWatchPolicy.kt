@@ -85,8 +85,9 @@ internal data class SportsWatchRules(
     }
 
     fun permitsAddon(channel: LiveChannel): Boolean =
-        channel.sourceId == SportsAddonSource.SOURCE_ID &&
-            enabledAddonPrefixes.any { channel.key.startsWith(it) } && permits(channel)
+        (channel.sourceId == SportsAddonSource.SOURCE_ID &&
+            enabledAddonPrefixes.any { channel.key.startsWith(it) } && permits(channel)) ||
+            (channel.sourceId == RbtvLive.SOURCE_ID && permits(channel))
 
     fun permitsOvertime(event: SportsEvent, channel: LiveChannel, matched: Boolean): Boolean {
         if (event.state != GameState.POST || event.leagueId in sports.hiddenLeagues) return false

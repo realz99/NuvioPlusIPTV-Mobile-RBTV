@@ -23,6 +23,11 @@ internal actual object SportsPlatform {
             .retryOnConnectionFailure(true)
             // Outside the app's VPN: ESPN turns many VPN addresses away (HTTP 403), and scores aren't private.
             .socketFactory(OutsideVpn.socketFactory)
+            .addInterceptor { chain ->
+                val request = chain.request()
+                if (com.nuvio.app.core.network.AdBlock.isBlocked(request.url.host)) throw IOException("blocked by ad blocker: ${request.url.host}")
+                chain.proceed(request)
+            }
             .build()
     }
 
@@ -37,6 +42,28 @@ internal actual object SportsPlatform {
             http.newCall(req).execute().use { r ->
                 if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
                 r.body?.string() ?: throw IOException("empty answer")
+            }
+        } catch (e: IOException) {
+            if (e.message?.startsWith("HTTP ") == true || e.message == "empty answer") throw e
+            throw IOException(
+                when (e) {
+                    is UnknownHostException -> "no internet or the address can't be found"
+                    is SocketTimeoutException -> "timed out"
+                    else -> e.message?.take(80)?.ifBlank { null } ?: e.javaClass.simpleName
+                },
+                e
+            )
+        }
+    }
+
+    actual suspend fun getBytes(url: String, headers: Map<String, String>): ByteArray = withContext(Dispatchers.IO) {
+        val req = Request.Builder().url(url)
+            .apply { headers.forEach { (k, v) -> header(k, v) } }
+            .build()
+        try {
+            http.newCall(req).execute().use { r ->
+                if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
+                r.body?.bytes() ?: throw IOException("empty answer")
             }
         } catch (e: IOException) {
             if (e.message?.startsWith("HTTP ") == true || e.message == "empty answer") throw e

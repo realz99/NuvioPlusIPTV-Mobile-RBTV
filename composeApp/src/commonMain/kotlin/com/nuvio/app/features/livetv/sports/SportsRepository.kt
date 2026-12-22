@@ -165,14 +165,24 @@ internal object SportsRepository {
     private val rugbyLive = MutableStateFlow<RugbyLive.Snapshot?>(null)
     private var rugbyLiveReadAt = 0L
 
+    /** RBTV+ live games (see [RbtvLive]), refreshed with the scores. */
+    private val rbtvLive = MutableStateFlow<List<SportsEvent>>(emptyList())
+    private val rbtvGames = MutableStateFlow<Map<String, RbtvLive.RbtvGame>>(emptyMap())
+    private var rbtvReadAt = 0L
+    private val _rbtvMatches = MutableStateFlow<Map<String, List<ChannelMatch>>>(emptyMap())
+    private val rbtvJobs = SyncMap<String, kotlinx.coroutines.Job>()
+
     private class EventInputs(
         val l: Map<String, LeagueData>, val w: Map<String, LeagueData>,
         val f: Map<String, LeagueData>, val g: Map<Long, List<SportsEvent>>, val t: Map<String, LeagueData>,
+        val r: List<SportsEvent>,
     )
+
+    private val guideAndRbtv = combine(guideData, rbtvLive) { g, r -> g to r }
 
     /** Every game and event on the page's days (a week back to a week ahead), before the TV listings. */
     private val plainEvents: StateFlow<List<SportsEvent>> = combine(
-        combine(leagueData, weekData, fixtureData, guideData, tsdbData) { l, w, f, g, t -> EventInputs(l, w, f, g, t) },
+        combine(leagueData, weekData, fixtureData, guideAndRbtv, tsdbData) { l, w, f, gr, t -> EventInputs(l, w, f, gr.first, t, gr.second) },
         rugbyLive,
     ) { inputs, rugby ->
         val l = inputs.l; val w = inputs.w; val f = inputs.f; val g = inputs.g; val t = inputs.t
@@ -236,7 +246,7 @@ internal object SportsRepository {
                     listOfNotNull(r.away, r.home).any { sd -> SportsCatalog.norm(sd.team.name).trim().let { it.length >= 3 && t.contains(it) } }
             }
         }
-        (espn + (fixtures + guide.filterNot { it.id in replacedGuide }).filterNot(::coveredByEspn) + tsdb).distinctBy { it.id }
+        (espn + (fixtures + guide.filterNot { it.id in replacedGuide }).filterNot(::coveredByEspn) + tsdb + inputs.r).distinctBy { it.id }
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /** The newest data, before Score Delay: only [events] reads it. */
@@ -400,14 +410,18 @@ internal object SportsRepository {
         visibleChannelMatches,
         settings.map { it.channelRegion }.distinctUntilChanged(),
         _addonLive,
+        _rbtvMatches,
         channelRanking,
-    ) { channels, region, addon, ranking ->
+    ) { channels, region, addon, rbtv, ranking ->
+        val extraAll = if (rbtv.isEmpty()) addon else HashMap(addon).apply {
+            for ((id, list) in rbtv) if (list.isNotEmpty()) put(id, get(id).orEmpty() + list)
+        }
         val m = if (ranking == null && region.isBlank()) channels else channels.mapValues { (_, list) ->
             ChannelRegions.regionFirst(orderSportsMatches(list, ranking), region)
         }
         // Keep addons after your playlist channels until you customize Channel Order.
-        if (addon.isEmpty()) m else HashMap(m).apply {
-            for ((id, extra) in addon) if (extra.isNotEmpty()) {
+        if (extraAll.isEmpty()) m else HashMap(m).apply {
+            for ((id, extra) in extraAll) if (extra.isNotEmpty()) {
                 put(id, if (ranking == null) m[id].orEmpty() + extra else
                     ChannelRegions.regionFirst(orderSportsMatches(channels[id].orEmpty() + extra, ranking), region))
             }
@@ -437,6 +451,7 @@ internal object SportsRepository {
         addonJobs.remove(ev.id)?.cancel()
         lookForVideos(ev)
         findChannelsNow(ev)
+        if (ev.source == EventSource.RBTV) lookForRbtvStreams(ev)
         // Replays found for this game a few minutes ago at most: no need to ask again.
         if (ev.state == GameState.POST && _addonVod.value[ev.id]?.isNotEmpty() == true &&
             LiveTvClock.nowMs() - (vodAt.value[ev.id] ?: 0L) < VOD_FRESH_MS
@@ -526,6 +541,7 @@ internal object SportsRepository {
         openedListingIds.update { it - eventId }
         addonJobs.remove(eventId)?.cancel()
         findJobs.remove(eventId)?.cancel()
+        rbtvJobs.remove(eventId)?.cancel()
     }
 
     /** Whether the game's page is open now. */
@@ -797,6 +813,7 @@ internal object SportsRepository {
     fun refreshNow() {
         forceAll = true
         forceExtras = true
+        rbtvReadAt = 0L
         kick.value++
     }
 
@@ -861,6 +878,7 @@ internal object SportsRepository {
             if (active || requested.isNotEmpty()) runCatching {
                 updateOnce(LiveTvClock.nowMs(), requested, onlyRequested = !active)
             }
+            if (active) runCatching { updateRbtv(LiveTvClock.nowMs()) }
             if (active) runCatching { updateRugbyLive(LiveTvClock.nowMs()) }
             // Week, past and non-league requests can take minutes: the live-score round keeps its
             // own clock while they're still going.
@@ -890,6 +908,42 @@ internal object SportsRepository {
             val wait = if (viewers.value > 0 || requested.isNotEmpty()) 10_000L else 30_000L
             lastKick = kick.value
             withTimeoutOrNull(wait) { kick.first { it != lastKick } }
+        }
+    }
+
+    /** RBTV+ live games: every 30 seconds while the page is open, every five minutes otherwise. */
+    private suspend fun updateRbtv(now: Long) {
+        val viewing = viewers.value > 0
+        val interval = if (viewing) 30_000L else 5 * 60_000L
+        if (now - rbtvReadAt < interval) return
+        rbtvReadAt = now
+        val games = runCatching { RbtvLive.fetchLive() }.getOrNull() ?: return
+        rbtvGames.value = games.associateBy { "rbtv:${it.matchId}" }
+        rbtvLive.value = games.map { RbtvLive.toSportsEvent(it) }
+    }
+
+    /** A game page opened: resolve its RBTV+ streams (direct HLS, no web page or popup). */
+    private fun lookForRbtvStreams(ev: SportsEvent) {
+        if (rbtvJobs[ev.id]?.isActive == true) return
+        val game = rbtvGames.value[ev.id] ?: return
+        rbtvJobs[ev.id] = scope.launch {
+            try {
+                var round = 0
+                while (kotlinx.coroutines.currentCoroutineContext().isActive) {
+                    val streams = runCatching { RbtvLive.fetchStreams(game) }.getOrNull()
+                    val found = streams?.let { RbtvLive.channelMatches(game, it) }.orEmpty()
+                    if (found.isNotEmpty()) {
+                        _rbtvMatches.update { it + (ev.id to found) }
+                        break
+                    }
+                    if (ev.state == GameState.POST || ++round >= 20) break
+                    delay(90_000L)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } finally {
+                rbtvJobs.remove(ev.id)
+            }
         }
     }
 

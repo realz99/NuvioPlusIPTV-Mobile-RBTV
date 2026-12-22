@@ -132,6 +132,11 @@ private fun buildAddonHttpClient(cache: Cache? = null): OkHttpClient =
                 chain.proceed(request)
             }
         }
+        .addInterceptor { chain ->
+            val request = chain.request()
+            if (com.nuvio.app.core.network.AdBlock.isBlocked(request.url.host)) throw java.io.IOException("blocked by ad blocker: ${request.url.host}")
+            chain.proceed(request)
+        }
         .addInterceptor(NetworkErrorInterceptor())
         .addInterceptor(SentryNetworkBreadcrumbInterceptor())
         .proxy(Proxy.NO_PROXY)

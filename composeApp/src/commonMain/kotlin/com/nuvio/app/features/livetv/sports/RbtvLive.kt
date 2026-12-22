@@ -58,6 +58,7 @@ internal object RbtvLive {
         val url: String,
         val headers: Map<String, String>,
         val priority: Int,
+        val matchId: Long = 0L,
     )
 
     private val versionLock = Mutex()
@@ -505,7 +506,7 @@ internal object RbtvLive {
             }
         }
         if (streamId == 0L && url.isEmpty() && matchId == 0L) return null
-        return RbtvStream(streamId = streamId, name = name, siteType = siteType, url = url, headers = headers, priority = priority)
+        return RbtvStream(streamId = streamId, name = name, siteType = siteType, url = url, headers = headers, priority = priority, matchId = matchId)
     }
 
     private fun parseHeader(data: ByteArray): Pair<String, String> {

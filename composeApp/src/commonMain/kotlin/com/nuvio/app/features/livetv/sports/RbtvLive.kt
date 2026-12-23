@@ -23,6 +23,13 @@ internal object RbtvLive {
     private const val ORIGIN = "https://www.rbtv77.com"
     private const val REFERER = "https://teagan01bp.mvksstick9uq6cprotection.cfd/"
     private val HEADERS = mapOf("user-agent" to UA, "origin" to ORIGIN, "referer" to REFERER)
+    private fun playbackHeaders(custom: Map<String, String>): Map<String, String> =
+        mutableMapOf("User-Agent" to UA, "Origin" to ORIGIN, "Referer" to REFERER).apply {
+            custom.forEach { (name, value) ->
+                keys.firstOrNull { it.equals(name, ignoreCase = true) }?.let { remove(it) }
+                put(name, value)
+            }
+        }
 
     /** PBSportType values the feed knows. */
     private val SPORT_TYPES = listOf(1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 90)
@@ -179,7 +186,7 @@ internal object RbtvLive {
                 group = SOURCE_NAME,
                 number = 0,
                 url = s.url,
-                headers = HEADERS + s.headers,
+                headers = playbackHeaders(s.headers),
             ),
             score = SportsAddonSource.ADDON_SCORE,
             how = MatchReason.FromAddon(SOURCE_NAME),

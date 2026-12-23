@@ -53,6 +53,7 @@ import com.nuvio.app.core.ui.NuvioProgressBar
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.nuvio
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.rbtv_logo
 import nuvio.composeapp.generated.resources.iptv_sports_live
 import nuvio.composeapp.generated.resources.iptv_sports_postponed
 import nuvio.composeapp.generated.resources.livetv_calendar_cancel_reminder
@@ -342,6 +343,15 @@ internal fun TeamLogo(team: TeamInfo?, size: Dp) {
 /** A league's logo (from ESPN or the nuvio-data files), or its short name on its colour. */
 @Composable
 internal fun LeagueMark(league: League?, size: Dp) {
+    if (league != null && league.id.startsWith("rbtv/")) {
+        androidx.compose.foundation.Image(
+            painter = org.jetbrains.compose.resources.painterResource(Res.drawable.rbtv_logo),
+            contentDescription = league.name,
+            modifier = Modifier.size(size).clip(RoundedCornerShape(NuvioTokens.Radius.sm)),
+            contentScale = ContentScale.Fit,
+        )
+        return
+    }
     val original = league?.let { SportsFeeds.leagueLogos[it.id] }
     val logo by key(league?.id, original) {
         produceState(original) {

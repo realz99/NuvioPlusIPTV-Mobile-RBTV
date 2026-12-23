@@ -179,7 +179,7 @@ internal object RbtvLive {
                 group = SOURCE_NAME,
                 number = 0,
                 url = s.url,
-                headers = s.headers,
+                headers = HEADERS + s.headers,
             ),
             score = SportsAddonSource.ADDON_SCORE,
             how = MatchReason.FromAddon(SOURCE_NAME),
